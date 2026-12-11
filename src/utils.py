@@ -1,6 +1,24 @@
-def remove_duplicate_values_from_dict(d, threshold=100):
-    trimmed_d = {}
-    temp_value = None
+from typing import Dict, Optional, TypeVar
+
+T = TypeVar("T")
+
+
+def remove_duplicate_values_from_dict(
+    d: Dict[str, T], threshold: Optional[float] = 100
+) -> Dict[str, T]:
+    """Remove consecutive duplicate values from a dictionary, keeping only the first occurrence.
+
+    Values above the threshold are skipped as inconsistent.
+
+    Args:
+        d: Dictionary with string keys.
+        threshold: Maximum valid value. Values above this are skipped. Use None to disable.
+
+    Returns:
+        A new dictionary with duplicate consecutive values removed.
+    """
+    trimmed_d: Dict[str, T] = {}
+    temp_value: Optional[T] = None
 
     sorted_keys = sorted(d.keys(), key=int)
     last_key = sorted_keys[-1]
@@ -9,7 +27,6 @@ def remove_duplicate_values_from_dict(d, threshold=100):
         v = d[k]
 
         if threshold is not None and v > threshold:
-            # Skip inconsistent values, e.g. a percentile higher than 100
             continue
 
         if temp_value is None or v != temp_value or k == last_key:

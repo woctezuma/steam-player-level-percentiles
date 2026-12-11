@@ -13,6 +13,20 @@ This repository contains Python code to query percentiles of player levels, to i
 pip install -r requirements.txt
 ```
 
+- Set your Steam API access token as an environment variable (recommended):
+
+```bash
+export STEAM_ACCESS_TOKEN="your_token_here"
+```
+
+Alternatively, store it in `data/access_token.json`:
+
+```json
+{
+    "access_token": "your_token_here"
+}
+```
+
 ## Usage
 
 ```bash
@@ -23,6 +37,18 @@ To apply the method to achievement unlock percentages, run:
 
 ```bash
 python achievements.py --app-id 788100
+```
+
+To visualize the player level distribution:
+
+```bash
+python visualize.py --max-level 3000 --output level_distribution.png
+```
+
+To run the tests:
+
+```bash
+pytest tests/
 ```
 
 ## Assumption
@@ -67,9 +93,7 @@ This is not super useful info.😅
 > [!Note]
 > Interestingly, the least common multiplier is a power of 2.
 
-$$
-1048576 = 1024^2 = 2^{20}
-$$
+$$1048576 = 1024^2 = 2^{20}$$
 
 This could indicate a truncation of the numbers in binary representation,
 which would prevent the estimation of a total number of Steam players
