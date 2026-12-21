@@ -36,6 +36,9 @@ def download_player_level_percentiles(
 
     Returns:
         Dictionary mapping player level (as string) to percentile.
+
+    Raises:
+        RuntimeError: If one or more requested player levels could not be fetched.
     """
     if player_level_range is None:
         player_level_range = list(range(start_level, stop_level + 1, step_level))
@@ -44,6 +47,7 @@ def download_player_level_percentiles(
         access_token = load_access_token()
 
     d: Dict[str, float] = load_json_failsafe(PERCENTILE_FNAME)
+    failed_levels: List[int] = []
 
     for i, player_level in enumerate(player_level_range, start=1):
         player_level_str = str(player_level)
@@ -60,8 +64,16 @@ def download_player_level_percentiles(
                 d[player_level_str] = player_level_percentile
                 if request_delay > 0:
                     time.sleep(request_delay)
+            else:
+                failed_levels.append(player_level)
 
     save_json(d, PERCENTILE_FNAME)
     save_json(remove_duplicate_values_from_dict(d), TRIMMED_PERCENTILE_FNAME)
+
+    if failed_levels:
+        raise RuntimeError(
+            f"Failed to fetch {len(failed_levels)} of {len(player_level_range)} "
+            "requested player levels"
+        )
 
     return d

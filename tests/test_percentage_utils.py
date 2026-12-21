@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from src.percentage_utils import (
     build_dict_from_achievements,
     get_decimals_from_percentage,
@@ -32,3 +34,10 @@ def test_build_dict_from_achievements():
     assert "ACH_2" not in d
     assert "ACH_3" in d
     assert d["ACH_1"] == 15.719864845275879
+
+
+def test_build_dict_from_achievements_preserves_decimal_precision():
+    percent = Decimal("15.719864845275879000")
+    achievements = [{"name": "ACH_1", "percent": percent}]
+    d = build_dict_from_achievements(achievements, min_num_decimals=18)
+    assert d == {"ACH_1": percent}
