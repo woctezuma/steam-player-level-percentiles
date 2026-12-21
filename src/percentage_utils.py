@@ -1,7 +1,12 @@
-from typing import Any, Dict, List
+from decimal import Decimal
+from typing import Any, Dict, List, Union
+
+Percentage = Union[int, float, Decimal]
 
 
-def get_decimals_from_percentage(p: float, decimal_separator: str = ".") -> List[str]:
+def get_decimals_from_percentage(
+    p: Percentage, decimal_separator: str = "."
+) -> List[str]:
     """Split a percentage value into integer and decimal parts.
 
     Args:
@@ -14,7 +19,7 @@ def get_decimals_from_percentage(p: float, decimal_separator: str = ".") -> List
     return str(p).split(decimal_separator)
 
 
-def is_useful_percentage(p: float, min_num_decimals: int) -> bool:
+def is_useful_percentage(p: Percentage, min_num_decimals: int) -> bool:
     """Check if a percentage has enough decimal places to be useful for analysis.
 
     Args:
@@ -36,7 +41,7 @@ def is_useful_percentage(p: float, min_num_decimals: int) -> bool:
 
 def build_dict_from_achievements(
     achievements: List[Dict[str, Any]], min_num_decimals: int = 14
-) -> Dict[str, float]:
+) -> Dict[str, Percentage]:
     """Build a dictionary of achievement names to percentages, filtering by decimal precision.
 
     Args:

@@ -1,18 +1,25 @@
 import json
-from typing import Any, Dict
+from typing import Any, Callable, Dict, Optional
 
 
-def load_json(fname: str) -> Any:
+def load_json(
+    fname: str, parse_float: Optional[Callable[[str], Any]] = None
+) -> Any:
     """Load and return JSON data from a file.
 
     Args:
         fname: Path to the JSON file.
+        parse_float: Optional callback used to parse JSON floating-point values.
 
     Returns:
         The parsed JSON data.
     """
+    kwargs: Dict[str, Any] = {}
+    if parse_float is not None:
+        kwargs["parse_float"] = parse_float
+
     with open(fname, encoding="utf8") as file:
-        return json.load(file)
+        return json.load(file, **kwargs)
 
 
 def load_json_failsafe(fname: str) -> Dict[str, Any]:

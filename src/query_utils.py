@@ -1,5 +1,6 @@
 import logging
 import time
+from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
 import requests
@@ -22,8 +23,8 @@ def get_params(access_token: str, player_level: int) -> Dict[str, Any]:
     """Build the query parameters for the player level percentile endpoint.
 
     Args:
-        access_token: Steam API access token.
-        player_level: The Steam player level to query.
+        access_token: The Steam API access token.
+        player_level: The Steam player level.
 
     Returns:
         Dictionary of query parameters.
@@ -49,6 +50,13 @@ def _request_with_retry(
             response = requests.get(url=url, params=params, timeout=REQUEST_TIMEOUT)
             if response.ok:
                 return response
+            if response.status_code != 429 and not 500 <= response.status_code < 600:
+                logger.error(
+                    "Request to %s failed with non-retryable status %d",
+                    url,
+                    response.status_code,
+                )
+                return None
             logger.warning(
                 "Request to %s failed with status %d (attempt %d/%d)",
                 url,
@@ -81,9 +89,17 @@ def query_player_level_percentile(params: Dict[str, Any]) -> Optional[float]:
     api_url = f"{API_BASE_URL}{LEVEL_ENDPOINT}"
     response = _request_with_retry(api_url, params)
 
-    if response is not None:
-        return response.json()["response"]["player_level_percentile"]
-    return None
+    if response is None:
+        return None
+
+    try:
+        percentile = response.json()["response"]["player_level_percentile"]
+        if isinstance(percentile, bool) or not isinstance(percentile, (int, float)):
+            raise TypeError("player_level_percentile is not numeric")
+        return float(percentile)
+    except (KeyError, TypeError, ValueError) as e:
+        logger.error("Invalid player level percentile response: %s", e)
+        return None
 
 
 def query_achievement_percentages(app_id: int) -> Optional[List[Dict[str, Any]]]:
@@ -93,12 +109,31 @@ def query_achievement_percentages(app_id: int) -> Optional[List[Dict[str, Any]]]
         app_id: The Steam AppID.
 
     Returns:
-        List of achievement dictionaries, or None if the request failed.
+        List of achievement dictionaries, or None if the request failed or was invalid.
     """
     api_url = f"{API_BASE_URL}{ACHIEVEMENT_ENDPOINT}"
     params = {"gameid": app_id}
     response = _request_with_retry(api_url, params)
 
-    if response is not None:
-        return response.json()["achievementpercentages"]["achievements"]
-    return None
+    if response is None:
+        return None
+
+    try:
+        data = response.json(parse_float=Decimal)
+        achievements = data["achievementpercentages"]["achievements"]
+        if not isinstance(achievements, list):
+            raise TypeError("achievements is not a list")
+        for achievement in achievements:
+            if not isinstance(achievement, dict):
+                raise TypeError("achievement is not an object")
+            if not isinstance(achievement["name"], str):
+                raise TypeError("achievement name is not a string")
+            percent = achievement["percent"]
+            if isinstance(percent, bool) or not isinstance(
+                percent, (int, float, Decimal)
+            ):
+                raise TypeError("achievement percent is not numeric")
+        return achievements
+    except (KeyError, TypeError, ValueError) as e:
+        logger.error("Invalid achievement percentage response: %s", e)
+        return None

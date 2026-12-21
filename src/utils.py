@@ -21,6 +21,9 @@ def remove_duplicate_values_from_dict(
     temp_value: Optional[T] = None
 
     sorted_keys = sorted(d.keys(), key=int)
+    if not sorted_keys:
+        return {}
+
     last_key = sorted_keys[-1]
 
     for k in sorted_keys:

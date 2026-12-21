@@ -1,4 +1,4 @@
-import math
+from decimal import Decimal
 
 from src.math_utils import (
     compute_denominator,
@@ -25,11 +25,17 @@ def test_lcm_list():
 def test_compute_denominator():
     assert compute_denominator(0.5) == 2
     assert compute_denominator(0.25) == 4
-    assert compute_denominator(15.719864845275879) == 1048576
+    assert compute_denominator(0.1) == 10
+    assert compute_denominator(15.719864845275879) == 10**15
+    assert compute_denominator(Decimal("0.12345678901234567")) == 10**17
 
 
 def test_compute_denominators_from_dict():
     d = {"1": 15.719864845275879, "2": 84.28013515472412}
     result = compute_denominators_from_dict(d, max_input_value=100)
-    assert result == 1048576
-    assert result == math.lcm(*[compute_denominator(v) for v in d.values()])
+    assert result == 10**15
+
+
+def test_compute_denominators_from_decimal_dict():
+    d = {"1": Decimal("12.5"), "2": Decimal("0.25")}
+    assert compute_denominators_from_dict(d, max_input_value=100) == 4

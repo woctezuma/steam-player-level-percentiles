@@ -29,8 +29,16 @@ Alternatively, store it in `data/access_token.json`:
 
 ## Usage
 
+To compute the result from cached player level percentiles, run:
+
 ```bash
 python player_levels.py
+```
+
+To refresh the cache from the Steam API first, run:
+
+```bash
+python player_levels.py --force-update
 ```
 
 To apply the method to achievement unlock percentages, run:
@@ -80,24 +88,20 @@ https://api.steampowered.com/IPlayerService/GetSteamLevelDistribution/v1/?player
 
 ## Results
 
-```
-Least Common Multiple: 1048576
-```
+The command prints the least common multiple of the denominators calculated from the
+cached values and their complements.
 
-Following our assumption, this would mean that the total number of Steam players is
-a multiple of `104,857,6XY`, where `XY` are unknown digits.
-This is not super useful info.😅
+## Numerical precision
 
-## Truncation
+Earlier versions calculated denominators from the exact rational representation of
+binary floats. Because binary floats have power-of-two denominators, the previously
+reported value of `1048576` and its power-of-two pattern were artifacts of that
+representation, not evidence of truncation by Valve.
 
-> [!Note]
-> Interestingly, the least common multiplier is a power of 2.
-
-$$1048576 = 1024^2 = 2^{20}$$
-
-This could indicate a truncation of the numbers in binary representation,
-which would prevent the estimation of a total number of Steam players
-of the order $2^{28} - 2^{30}$, i.e. hundreds of millions.
+The current implementation uses decimal arithmetic and exact decimal fractions.
+Cached JSON numbers are parsed directly as `Decimal` values. The result depends on
+the precision published by the API, so the LCM alone should not be interpreted as
+evidence of Valve's internal number representation.
 
 ## References
 
